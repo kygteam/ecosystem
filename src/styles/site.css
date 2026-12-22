@@ -1,0 +1,167 @@
+/*
+  The site looks like the Apps: dark navy panels, with bright illustrated
+  daytime island scenes as the moments that catch the eye.
+*/
+:root {
+  --page: #0c1724;
+  --panel: #13212f;
+  --line: #22364a;
+  --text: #e9f1f8;
+  --muted: #93a8bc;
+  --signal: #38bdf8;
+  --amber: #f5a524;
+
+  /* The daytime scene. */
+  --sky-high: #3d9be0;
+  --sky-low: #b4e1f7;
+  --sea-high: #1a8fbc;
+  --sea-low: #0a4a6e;
+  --sun: #f7c95a;
+  --ink: #0b2238;
+
+  --display: 'Fredoka', 'Segoe UI', system-ui, sans-serif;
+  --body: 'Atkinson Hyperlegible', 'Segoe UI', system-ui, sans-serif;
+
+  /* 1.25 scale from an 18px body. */
+  --step--1: 0.9rem;
+  --step-0: 1.125rem;
+  --step-1: 1.40625rem;
+  --step-2: 1.7578rem;
+  --step-3: 2.1973rem;
+  --step-4: 2.7466rem;
+  --step-5: clamp(2.5rem, 6vw, 3.4332rem);
+  --step-6: clamp(2.9rem, 7vw, 4.2915rem);
+
+  --measure: 62ch;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --radius: 1.25rem;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--page);
+  color: var(--text);
+  font-family: var(--body);
+  line-height: 1.6;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-size: var(--step-0);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--display);
+  font-weight: 600;
+  line-height: 1.08;
+  margin: 0;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--signal);
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  color: var(--text);
+}
+
+:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+.wrap {
+  width: min(76rem, 100% - 2 * var(--gutter));
+  margin-inline: auto;
+}
+
+/* One solid button for the action; .quiet for the alternative. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.75em 1.35em;
+  border-radius: 999px;
+  font-weight: 700;
+  text-decoration: none;
+  background: var(--ink);
+  color: #fff;
+  border: 2px solid var(--ink);
+}
+
+.button:hover {
+  background: #163a5c;
+  border-color: #163a5c;
+  color: #fff;
+}
+
+.button.quiet {
+  background: transparent;
+  color: inherit;
+  border-color: currentColor;
+}
+
+.button.quiet:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.button svg {
+  width: 1.25em;
+  height: 1.25em;
+  flex: none;
+}
+
+/* Raised next to an App's name while it is in beta. */
+.flag {
+  display: inline-block;
+  font-family: var(--body);
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1;
+  padding: 0.35em 0.6em;
+  border-radius: 999px;
+  background: var(--amber);
+  color: var(--ink);
+  vertical-align: middle;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,50 @@
+/* The Docs use the same colours and type as the rest of the site. */
+:root {
+  --sl-font: 'Atkinson Hyperlegible', 'Segoe UI', system-ui, sans-serif;
+  --sl-text-base: 1.0625rem;
+}
+
+:root[data-theme='dark'] {
+  --sl-color-accent-low: #123247;
+  --sl-color-accent: #38bdf8;
+  --sl-color-accent-high: #b4e1f7;
+  --sl-color-white: #ffffff;
+  --sl-color-gray-1: #e9f1f8;
+  --sl-color-gray-2: #c6d4e1;
+  --sl-color-gray-3: #93a8bc;
+  --sl-color-gray-4: #5e7489;
+  --sl-color-gray-5: #22364a;
+  --sl-color-gray-6: #13212f;
+  --sl-color-black: #0c1724;
+}
+
+:root[data-theme='light'] {
+  --sl-color-accent-low: #d4efff;
+  --sl-color-accent: #0a6fb3;
+  --sl-color-accent-high: #0b2238;
+}
+
+.sl-markdown-content h1,
+.sl-markdown-content h2,
+.sl-markdown-content h3,
+h1#_top,
+.site-title {
+  font-family: 'Fredoka', 'Segoe UI', sans-serif;
+  font-weight: 600;
+}
+
+h1#_top {
+  font-size: clamp(2.4rem, 5vw, 3.2rem);
+}
+
+.sl-markdown-content h2 {
+  font-size: 1.9rem;
+}
+
+.sl-markdown-content h3 {
+  font-size: 1.4rem;
+}
+
+.site-title {
+  font-size: 1.5rem;
+}

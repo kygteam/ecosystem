@@ -1,0 +1,30 @@
+---
+import { site } from '../data/site';
+---
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Made by the Kyogo Development Team for the Kyogo Island community.</p>
+    <p>
+      Questions or problems? Ask on <a href={site.discordInvite}>the Kyogo Island Discord</a>. Server rules and roles are in
+      the <a href={site.communityUrl}>community guides</a>.
+    </p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: 6rem;
+    padding-block: 2.5rem 3rem;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 1rem;
+  }
+  .wrap {
+    display: grid;
+    gap: 0.5rem;
+  }
+  p {
+    max-width: var(--measure);
+  }
+</style>

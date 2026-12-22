@@ -1,0 +1,131 @@
+---
+/**
+ * A daytime Kyogo Island, drawn like the scenes inside the Apps: sky, sun,
+ * clouds, a palm island with a lighthouse, a boat, and layered sea.
+ * Decorative: it sits behind content. The boat drifts slowly, and stops
+ * when the visitor asks for reduced motion.
+ */
+interface Props {
+  /** Where the island sits, so content can use the other side. */
+  side?: 'right' | 'left';
+  /** Leave the island out, for when the island map is shown elsewhere on the page. */
+  island?: boolean;
+}
+const { side = 'right', island = true } = Astro.props;
+const flip = side === 'left' ? 'scale(-1,1) translate(-1600,0)' : '';
+---
+
+<svg class="scene" viewBox="0 0 1600 640" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3d9be0"></stop>
+      <stop offset="0.75" stop-color="#9fd6f3"></stop>
+      <stop offset="1" stop-color="#c9ecfa"></stop>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1a8fbc"></stop>
+      <stop offset="1" stop-color="#0a3f5f"></stop>
+    </linearGradient>
+    <radialGradient id="sunglow">
+      <stop offset="0" stop-color="#fff3c4" stop-opacity="0.9"></stop>
+      <stop offset="1" stop-color="#fff3c4" stop-opacity="0"></stop>
+    </radialGradient>
+    <linearGradient id="rays" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.10"></stop>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"></stop>
+    </linearGradient>
+  </defs>
+
+  <rect width="1600" height="640" fill="url(#sky)"></rect>
+
+  <g transform={flip}>
+    <circle cx="1270" cy="120" r="150" fill="url(#sunglow)"></circle>
+    <circle cx="1270" cy="120" r="46" fill="#f7c95a"></circle>
+
+    <g fill="#ffffff" opacity="0.9">
+      <ellipse cx="980" cy="110" rx="70" ry="20"></ellipse>
+      <ellipse cx="1010" cy="96" rx="40" ry="22"></ellipse>
+      <ellipse cx="1480" cy="210" rx="60" ry="16"></ellipse>
+      <ellipse cx="1500" cy="199" rx="32" ry="18"></ellipse>
+    </g>
+    <g fill="#ffffff" opacity="0.55">
+      <ellipse cx="640" cy="70" rx="55" ry="14"></ellipse>
+      <ellipse cx="662" cy="60" rx="28" ry="15"></ellipse>
+    </g>
+
+    <!-- Far islands -->
+    <path d="M760 430 Q820 392 880 412 Q930 398 980 430 Z" fill="#5fa88a" opacity="0.55"></path>
+    <path d="M1460 430 Q1500 404 1560 418 L1600 430 Z" fill="#5fa88a" opacity="0.5"></path>
+
+    {island && (<g>
+    {/* Main island */}
+    <path d="M1010 438 Q1060 372 1170 360 Q1270 352 1330 392 Q1380 410 1420 438 Z" fill="#2f9e5b"></path>
+    <path d="M1000 438 Q1150 420 1430 438 Z" fill="#f2d79b"></path>
+
+    {/* Palms */}
+    <g stroke="#6b4a2b" stroke-width="7" fill="none" stroke-linecap="round">
+      <path d="M1120 400 Q1112 340 1130 300"></path>
+      <path d="M1200 380 Q1206 330 1190 290"></path>
+    </g>
+    <g fill="#2a7d43">
+      <path d="M1130 300 q-50 -8 -78 22 q40 -14 78 -22z"></path>
+      <path d="M1130 300 q46 -18 82 6 q-42 -4 -82 -6z"></path>
+      <path d="M1130 300 q-14 -40 -50 -52 q30 24 50 52z"></path>
+      <path d="M1130 300 q24 -36 62 -40 q-36 18 -62 40z"></path>
+      <path d="M1190 290 q-48 -10 -76 18 q40 -12 76 -18z"></path>
+      <path d="M1190 290 q44 -16 80 8 q-40 -6 -80 -8z"></path>
+      <path d="M1190 290 q-10 -40 -44 -54 q28 26 44 54z"></path>
+    </g>
+
+    {/* Lighthouse */}
+    <g transform="translate(1300 300)">
+      <path d="M-14 92 L-9 18 L9 18 L14 92 Z" fill="#ffffff"></path>
+      <path d="M-12.4 70 L12.4 70 L13.2 82 L-13.2 82 Z M-10.6 42 L10.6 42 L11.4 54 L-11.4 54 Z" fill="#e2453c"></path>
+      <rect x="-12" y="6" width="24" height="12" rx="2" fill="#f7c95a"></rect>
+      <path d="M-15 6 L0 -10 L15 6 Z" fill="#e2453c"></path>
+    </g>
+
+    </g>)}
+
+    <!-- Sea -->
+    <rect y="436" width="1600" height="204" fill="url(#sea)"></rect>
+    <path d="M0 436 L1600 436 L1600 452 Q1500 444 1400 452 T1200 452 T1000 452 T800 452 T600 452 T400 452 T200 452 T0 452 Z" fill="#33a9d2"></path>
+    <path d="M200 640 L420 452 L520 452 L380 640 Z M760 640 L860 452 L940 452 L900 640 Z" fill="url(#rays)"></path>
+    <g stroke="#ffffff" stroke-opacity="0.35" stroke-width="3" fill="none" stroke-linecap="round">
+      <path d="M140 500 q20 -8 40 0"></path>
+      <path d="M520 540 q24 -9 48 0"></path>
+      <path d="M1120 520 q20 -8 40 0"></path>
+      <path d="M1420 580 q24 -9 48 0"></path>
+      <path d="M860 600 q20 -8 40 0"></path>
+    </g>
+
+    <!-- Boat -->
+    <g class="boat">
+      <path d="M930 440 L1010 440 L996 456 L944 456 Z" fill="#6b4a2b"></path>
+      <path d="M968 436 L968 360 L1004 432 Z" fill="#ffffff"></path>
+      <path d="M963 436 L963 372 L936 432 Z" fill="#f2f2f2"></path>
+      <path d="M968 360 L986 366 L968 372 Z" fill="#e2453c"></path>
+    </g>
+  </g>
+</svg>
+
+<style>
+  .scene {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .boat {
+    animation: drift 14s ease-in-out infinite alternate;
+  }
+  @keyframes drift {
+    from {
+      transform: translate(0, 0);
+    }
+    to {
+      transform: translate(-60px, 2px);
+    }
+  }
+</style>

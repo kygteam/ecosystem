@@ -1,0 +1,189 @@
+---
+import { Image } from 'astro:assets';
+import type { App } from '../data/apps';
+import { url } from '../data/site';
+
+/**
+ * Kyogo Island seen from the sea. Every App has a landmark on it, with a
+ * signpost that leads to the App's page. One App adds one plot, so the
+ * island grows sideways; on narrow screens it scrolls.
+ */
+interface Props {
+  apps: (App & { beta: boolean })[];
+}
+const { apps } = Astro.props;
+---
+
+<ul class="map" aria-label="Apps">
+  {
+    apps.map((app) => (
+      <li class="plot">
+        <svg class="landmark" viewBox="0 0 320 280" aria-hidden="true" focusable="false">
+          {/* The ground under every plot: grass on sand, meeting the sea. */}
+          <path d="M-220 236 Q-120 196 0 178 Q80 150 160 148 Q240 150 320 178 Q440 196 540 236 Z" fill="#2f9e5b" />
+          <path d="M-220 236 Q160 216 540 236 L540 250 L-220 250 Z" fill="#f2d79b" />
+
+          {app.landmark === 'lighthouse' && (
+            <g>
+              <circle cx="160" cy="60" r="52" fill="#fff3c4" opacity="0.18" /><circle cx="160" cy="60" r="30" fill="#fff3c4" opacity="0.3" />
+              <path d="M138 210 L146 70 L174 70 L182 210 Z" fill="#ffffff" />
+              <path d="M141 170 L179 170 L180.6 188 L139.4 188 Z M143.6 118 L176.4 118 L177.8 136 L142.2 136 Z" fill="#e2453c" />
+              <rect x="140" y="50" width="40" height="22" rx="3" fill="#f7c95a" />
+              <rect x="136" y="70" width="48" height="6" rx="2" fill="#0b2238" />
+              <path d="M134 50 L160 24 L186 50 Z" fill="#e2453c" />
+              <rect x="152" y="186" width="16" height="24" rx="8" fill="#0b2238" />
+              <g stroke="#6b4a2b" stroke-width="6" fill="none" stroke-linecap="round">
+                <path d="M62 200 Q56 160 72 130" />
+                <path d="M262 206 Q268 170 254 140" />
+              </g>
+              <g fill="#2a7d43">
+                <path d="M72 130 q-40 -6 -62 18 q32 -12 62 -18z" />
+                <path d="M72 130 q36 -14 66 6 q-34 -4 -66 -6z" />
+                <path d="M72 130 q-10 -32 -38 -42 q24 20 38 42z" />
+                <path d="M254 140 q-38 -8 -60 14 q32 -10 60 -14z" />
+                <path d="M254 140 q36 -12 64 8 q-34 -4 -64 -8z" />
+                <path d="M254 140 q14 -30 42 -38 q-24 18 -42 38z" />
+              </g>
+            </g>
+          )}
+
+          {app.landmark === 'harbour' && (
+            <g>
+              {/* Warehouse */}
+              <rect x="58" y="128" width="108" height="76" fill="#d9e4ec" />
+              <path d="M50 132 L112 96 L174 132 Z" fill="#1f6f9f" />
+              <rect x="96" y="160" width="32" height="44" fill="#0b2238" />
+              <rect x="70" y="144" width="18" height="14" fill="#7cc5ea" />
+              <rect x="136" y="144" width="18" height="14" fill="#7cc5ea" />
+              {/* Crane */}
+              <g stroke="#f5a524" stroke-width="6" fill="none" stroke-linecap="round">
+                <path d="M222 214 L222 70" />
+                <path d="M222 76 L296 76" />
+                <path d="M222 110 L252 76" />
+              </g>
+              <path d="M288 76 L288 120" stroke="#0b2238" stroke-width="2" />
+              <rect x="278" y="120" width="20" height="14" fill="#e2453c" />
+              {/* Pier with lamps */}
+              <rect x="150" y="226" width="200" height="9" fill="#6b4a2b" />
+              <g fill="#4a321c">
+                <rect x="168" y="235" width="6" height="22" />
+                <rect x="228" y="235" width="6" height="22" />
+                <rect x="288" y="235" width="6" height="22" />
+                <rect x="336" y="235" width="6" height="22" />
+              </g>
+              <rect x="330" y="196" width="4" height="30" fill="#4a321c" />
+              <circle cx="332" cy="194" r="6" fill="#f7c95a" />
+            </g>
+          )}
+
+          {app.landmark === 'house' && (
+            <g>
+              <rect x="104" y="126" width="112" height="84" fill="#f4f7fa" />
+              <path d="M94 130 L160 86 L226 130 Z" fill="#e2453c" />
+              <rect x="146" y="166" width="28" height="44" fill="#0b2238" />
+              <rect x="118" y="146" width="20" height="16" fill="#7cc5ea" />
+              <rect x="182" y="146" width="20" height="16" fill="#7cc5ea" />
+              <path d="M160 86 L160 48" stroke="#0b2238" stroke-width="3" />
+              <path d="M160 48 L188 56 L160 64 Z" fill="#38bdf8" />
+            </g>
+          )}
+        </svg>
+
+        <a class="sign" href={url(`apps/${app.slug}/`)}>
+          <span class="sign-head">
+            <Image src={app.icon} alt="" width={80} height={80} class="sign-icon" />
+            <span class="sign-name">{app.name}</span>
+            <span class="flag" data-live="status" data-app={app.registryId} hidden={!app.beta}>Beta</span>
+          </span>
+          <span class="sign-text">{app.tagline}</span>
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .map {
+    list-style: none;
+    margin: 0;
+    position: relative;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(19rem, 1fr);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding: 3.5rem clamp(2.5rem, 7vw, 6rem) 2.5rem;
+    border-radius: calc(var(--radius) * 1.5);
+    /* Afternoon sky down to the sea, the same light as inside the Apps. */
+    background:
+      radial-gradient(ellipse 4.5rem 1.2rem at 12% 18%, rgba(255, 255, 255, 0.85) 98%, transparent),
+      radial-gradient(ellipse 2.6rem 1.2rem at 14% 14%, rgba(255, 255, 255, 0.85) 98%, transparent),
+      radial-gradient(ellipse 5rem 1.3rem at 78% 12%, rgba(255, 255, 255, 0.75) 98%, transparent),
+      radial-gradient(ellipse 2.8rem 1.3rem at 80% 8%, rgba(255, 255, 255, 0.75) 98%, transparent),
+      linear-gradient(to bottom, transparent 0 calc(100% - 9.5rem), #1a8fbc calc(100% - 9.5rem), #0a4a6e 100%),
+      linear-gradient(to bottom, #3d9be0, #b4e1f7 calc(100% - 9.5rem));
+    scrollbar-color: rgba(255, 255, 255, 0.5) transparent;
+  }
+  .plot {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    scroll-snap-align: center;
+  }
+  .landmark {
+    width: min(100%, 24rem);
+    height: auto;
+    overflow: visible;
+    margin-bottom: -3.75rem;
+    transition: transform 0.35s cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+  .plot:has(.sign:hover) .landmark,
+  .plot:has(.sign:focus-visible) .landmark {
+    transform: translateY(-0.6rem);
+  }
+
+  /* The signpost on the beach: what the landmark is, and the way in. */
+  .sign {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: 0.35rem;
+    width: min(100%, 19rem);
+    padding: 0.9rem 1.1rem 1rem;
+    border-radius: 0.9rem;
+    background: #fffaf0;
+    color: var(--ink);
+    text-decoration: none;
+    box-shadow:
+      0 0.35rem 0 #c9a46a,
+      0 1rem 1.5rem -0.5rem rgba(4, 24, 40, 0.55);
+    transition: transform 0.2s ease;
+  }
+  .sign:hover {
+    transform: translateY(-2px);
+    color: var(--ink);
+  }
+  .sign-head {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .sign-icon {
+    width: 2.4rem;
+    height: 2.4rem;
+    padding: 0.2rem;
+    border-radius: 0.7rem;
+    background: var(--page);
+  }
+  .sign-name {
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: var(--step-1);
+    line-height: 1.1;
+  }
+  .sign-text {
+    font-size: 0.98rem;
+    line-height: 1.45;
+    color: #3a5167;
+  }
+</style>

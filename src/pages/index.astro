@@ -1,0 +1,194 @@
+---
+import Site from '../layouts/Site.astro';
+import IslandScene from '../components/IslandScene.astro';
+import AppWindow from '../components/AppWindow.astro';
+import DiscordIcon from '../components/DiscordIcon.astro';
+import IslandMap from '../components/IslandMap.astro';
+import { apps } from '../data/apps';
+import { site, url } from '../data/site';
+import { formatDate, parseNotes, registryAtBuild } from '../lib/registry';
+
+const registry = await registryAtBuild(site.registryUrl);
+const entryOf = (registryId: string) => registry?.apps[registryId];
+const isBeta = (a: (typeof apps)[number]) => (entryOf(a.registryId)?.metadata?.status ?? a.fallback.status) === 'beta';
+
+// The showcase is the App with the newest release, so each release gets its turn.
+const newest = (a: (typeof apps)[number]) => Date.parse(entryOf(a.registryId)?.latest_release?.pub_date ?? '') || 0;
+const featured = [...apps].sort((a, b) => newest(b) - newest(a))[0];
+const featuredRelease = entryOf(featured.registryId)?.latest_release;
+const downloadUrl = entryOf(featured.registryId)?.distribution?.download_url || featured.fallback.downloadUrl;
+
+/** The first sentence of a release note, so the showcase stays short. */
+function headline(point: string): string {
+  const first = point.split(/(?<=[.:])\s/)[0].replace(/[:.]$/, '');
+  return first.length > 90 ? first.slice(0, first.lastIndexOf(' ', 88)) + '…' : first;
+}
+const news = featuredRelease ? parseNotes(featuredRelease.notes).points.slice(0, 3).map(headline) : [];
+const shot = featured.screenshots.find((s) => s.image) ?? featured.screenshots[0];
+
+const mapApps = apps.map((a) => ({ ...a, beta: isBeta(a) }));
+---
+
+<Site description="Desktop apps from the Kyogo Development Team for the Kyogo Island community.">
+  <section class="wrap showcase-wrap" aria-labelledby="featured">
+    <div class="showcase">
+      <IslandScene island={false} />
+      <div class="copy">
+        <p class="release">
+          Just released{featuredRelease && `: version ${featuredRelease.version}, ${formatDate(featuredRelease.pub_date)}`}
+        </p>
+        <h1 id="featured">
+          {featured.name}
+          <span class="flag" hidden={!isBeta(featured)}>Beta</span>
+        </h1>
+        <p class="tagline">{featured.tagline}</p>
+        {
+          news.length > 0 && (
+            <ul class="news">
+              {news.map((n) => (
+                <li>{n}</li>
+              ))}
+            </ul>
+          )
+        }
+        <div class="actions">
+          <a class="button" href={downloadUrl}>
+            <DiscordIcon /> Get it on Discord
+          </a>
+          <a class="button quiet" href={url(`apps/${featured.slug}/`)}>See what’s new</a>
+        </div>
+      </div>
+      <div class="screen">
+        <AppWindow
+          title={featured.name}
+          icon={featured.icon}
+          image={shot?.image}
+          alt={`${featured.name}: ${shot?.title}`}
+          eager
+          sizes="(min-width: 76rem) 40rem, 90vw"
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap explore" aria-labelledby="explore">
+    <div class="explore-head">
+      <h2 id="explore">Explore Kyogo Island</h2>
+      <p>Every app has its place on the island. Pick a signpost to see what it does and how to get it.</p>
+    </div>
+    <IslandMap apps={mapApps} />
+  </section>
+</Site>
+
+<script>
+  import '../scripts/live';
+</script>
+
+<style>
+  .showcase-wrap {
+    padding-top: 0.5rem;
+  }
+  .showcase {
+    position: relative;
+    overflow: hidden;
+    border-radius: calc(var(--radius) * 1.5);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    align-items: center;
+    gap: 2rem 3rem;
+    padding: clamp(2rem, 5vw, 4rem);
+    padding-bottom: clamp(5rem, 9vw, 7rem);
+    min-height: 36rem;
+    color: var(--ink);
+    isolation: isolate;
+  }
+  .showcase > :global(.scene) {
+    z-index: -1;
+  }
+  .copy {
+    display: grid;
+    gap: 1.1rem;
+    justify-items: start;
+  }
+  .release {
+    font-weight: 700;
+    font-size: var(--step--1);
+    padding: 0.35em 0.8em;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.55);
+  }
+  h1 {
+    font-size: var(--step-6);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3em;
+  }
+  h1 .flag {
+    font-size: 0.9rem;
+  }
+  .tagline {
+    font-size: var(--step-1);
+    line-height: 1.4;
+    max-width: 30ch;
+  }
+  .news {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0.45rem;
+    max-width: 44ch;
+  }
+  .news li {
+    position: relative;
+    padding-left: 1.4rem;
+  }
+  .news li::before {
+    content: '';
+    position: absolute;
+    left: 0.2rem;
+    top: 0.55em;
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: var(--amber);
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.6);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+  }
+  .screen {
+    transform: rotate(1.5deg);
+  }
+
+  .explore {
+    margin-top: 5rem;
+    display: grid;
+    gap: 1.75rem;
+  }
+  .explore-head {
+    display: grid;
+    gap: 0.6rem;
+  }
+  .explore-head h2 {
+    font-size: var(--step-4);
+  }
+  .explore-head p {
+    color: var(--muted);
+    max-width: var(--measure);
+  }
+
+  @media (max-width: 60rem) {
+    .showcase {
+      grid-template-columns: 1fr;
+      padding-bottom: 3rem;
+    }
+    .screen {
+      transform: none;
+    }
+  }
+</style>

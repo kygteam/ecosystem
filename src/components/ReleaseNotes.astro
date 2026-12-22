@@ -1,0 +1,20 @@
+---
+import { parseNotes, type Release } from '../lib/registry';
+
+/** Keep this markup in step with renderNotes() in scripts/live.ts. */
+interface Props {
+  release: Release;
+}
+const { intro, points } = parseNotes(Astro.props.release.notes);
+---
+
+{intro.map((line) => <p>{line}</p>)}
+{
+  points.length > 0 && (
+    <ul>
+      {points.map((p) => (
+        <li>{p}</li>
+      ))}
+    </ul>
+  )
+}

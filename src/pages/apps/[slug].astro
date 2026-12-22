@@ -1,0 +1,344 @@
+---
+import { Image } from 'astro:assets';
+import Site from '../../layouts/Site.astro';
+import ReleaseNotes from '../../components/ReleaseNotes.astro';
+import DiscordIcon from '../../components/DiscordIcon.astro';
+import IslandScene from '../../components/IslandScene.astro';
+import AppWindow from '../../components/AppWindow.astro';
+import { apps, type App } from '../../data/apps';
+import { site, url } from '../../data/site';
+import { formatDate, olderReleases, registryAtBuild } from '../../lib/registry';
+
+export function getStaticPaths() {
+  return apps.map((app) => ({ params: { slug: app.slug }, props: { app } }));
+}
+
+const { app } = Astro.props as { app: App };
+const registry = await registryAtBuild(site.registryUrl);
+const entry = registry?.apps[app.registryId];
+const latest = entry?.latest_release;
+const older = entry ? olderReleases(entry) : [];
+const beta = (entry?.metadata?.status ?? app.fallback.status) === 'beta';
+const downloadUrl = entry?.distribution?.download_url || app.fallback.downloadUrl;
+const [main, ...rest] = app.screenshots;
+---
+
+<Site title={app.name} description={app.pitch}>
+  <section class="wrap hero-wrap">
+    <header class="hero">
+      <IslandScene />
+      <div class="copy">
+        <Image src={app.icon} alt="" width={160} height={160} class="icon" loading="eager" />
+        <h1>
+          {app.name}
+          <span class="flag" data-live="status" data-app={app.registryId} hidden={!beta}>Beta</span>
+        </h1>
+        <p class="pitch">{app.pitch}</p>
+        <div class="get">
+          <a class="button" href={downloadUrl} data-live="download" data-app={app.registryId}>
+            <DiscordIcon />
+            Get it on Discord
+          </a>
+          <a class="button quiet" href={site.discordInvite}>Join Kyogo Island first</a>
+        </div>
+        <p class="release-line" hidden={!latest}>
+          Version <span data-live="version" data-app={app.registryId}>{latest?.version}</span>, released{' '}
+          <span data-live="date" data-app={app.registryId}>{latest && formatDate(latest.pub_date)}</span>
+        </p>
+      </div>
+      {
+        main && (
+          <div class="screen">
+            <AppWindow title={app.name} icon={app.icon} image={main.image} alt={`${app.name}: ${main.title}`} eager />
+          </div>
+        )
+      }
+    </header>
+  </section>
+
+  <article class="wrap app">
+
+    <section class="highlights" aria-labelledby="what-it-does">
+      <h2 id="what-it-does">What it does</h2>
+      <dl>
+        {
+          app.highlights.map((h) => (
+            <div>
+              <dt>{h.title}</dt>
+              <dd>{h.text}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </section>
+
+    {
+      rest.length > 0 && (
+        <section class="screens" aria-labelledby="screens">
+          <h2 id="screens">A look inside</h2>
+          <div class="gallery">
+            {rest.map((s) => (
+              <figure>
+                <AppWindow
+                  title={app.name}
+                  icon={app.icon}
+                  image={s.image}
+                  alt={`${app.name}: ${s.title}`}
+                  sizes="(min-width: 76rem) 36rem, 92vw"
+                />
+                <figcaption>
+                  <strong>{s.title}.</strong> {s.caption}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    <section class="news" aria-labelledby="whats-new">
+      <h2 id="whats-new">What’s new</h2>
+      <div class="notes" data-live="notes" data-app={app.registryId}>
+        {
+          latest ? (
+            <ReleaseNotes release={latest} />
+          ) : (
+            <p>
+              The latest release notes are on <a href={downloadUrl}>Discord</a>.
+            </p>
+          )
+        }
+      </div>
+
+      <div class="history-section" data-history-section hidden={older.length === 0}>
+        <h3>Earlier releases</h3>
+        <div class="history" data-live="history" data-app={app.registryId}>
+          {
+            older.map((r) => (
+              <details>
+                <summary>
+                  <span>Version {r.version}</span>
+                  <span>{formatDate(r.pub_date)}</span>
+                </summary>
+                <ReleaseNotes release={r} />
+              </details>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="guides" aria-labelledby="guides">
+      <h2 id="guides">Guides</h2>
+      <ul>
+        {
+          app.guides.map((g) => (
+            <li>
+              <a href={url(`docs/${app.slug}/${g.slug}/`)}>{g.label}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </article>
+</Site>
+
+<script>
+  import '../../scripts/live';
+</script>
+
+<style>
+  .app {
+    display: grid;
+    gap: 4.5rem;
+    padding-top: 4.5rem;
+  }
+  h2 {
+    font-size: var(--step-4);
+    margin-bottom: 1.5rem;
+  }
+  h3 {
+    font-size: var(--step-2);
+    margin: 2.5rem 0 1rem;
+  }
+
+  .hero-wrap {
+    padding-top: 0.5rem;
+  }
+  .hero {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    border-radius: calc(var(--radius) * 1.5);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 2rem 3rem;
+    align-items: center;
+    padding: clamp(2rem, 5vw, 4rem);
+    padding-bottom: clamp(5rem, 9vw, 7rem);
+    color: var(--ink);
+  }
+  .hero > :global(.scene) {
+    z-index: -1;
+  }
+  .copy {
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+  }
+  .icon {
+    width: 5.5rem;
+    height: 5.5rem;
+    object-fit: contain;
+    padding: 0.4rem;
+    border-radius: 1.4rem;
+    background: var(--page);
+    box-shadow: 0 0.75rem 1.5rem -0.5rem rgba(11, 34, 56, 0.55);
+  }
+  h1 {
+    font-size: var(--step-6);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3em;
+  }
+  h1 .flag {
+    font-size: 0.9rem;
+  }
+  .pitch {
+    max-width: 46ch;
+    font-size: var(--step-0);
+    line-height: 1.55;
+  }
+  .get {
+    margin-top: 0.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .release-line {
+    font-weight: 700;
+    font-size: var(--step--1);
+    padding: 0.35em 0.8em;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.55);
+  }
+  .screen {
+    transform: rotate(1.5deg);
+  }
+
+  .highlights dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+    gap: 2rem 3rem;
+    margin: 0;
+  }
+  .highlights dl > div {
+    padding-left: 1.25rem;
+    border-left: 2px solid var(--line);
+  }
+  dt {
+    font-weight: 700;
+    font-size: var(--step-1);
+  }
+  dd {
+    margin: 0.4rem 0 0;
+    color: var(--muted);
+    max-width: 48ch;
+  }
+
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 30rem), 1fr));
+    gap: 2.5rem 2rem;
+  }
+  figure {
+    margin: 0;
+  }
+  figcaption {
+    margin-top: 0.9rem;
+    color: var(--muted);
+    font-size: 1rem;
+    max-width: 52ch;
+  }
+  figcaption strong {
+    color: var(--text);
+  }
+
+  .notes,
+  .history :global(details) {
+    max-width: var(--measure);
+  }
+  .notes :global(ul),
+  .history :global(ul) {
+    padding-left: 1.25rem;
+    display: grid;
+    gap: 0.6rem;
+  }
+  .notes :global(li::marker),
+  .history :global(li::marker) {
+    color: var(--signal);
+  }
+  .notes :global(p) {
+    margin-bottom: 1rem;
+  }
+  .history-section[hidden] {
+    display: none;
+  }
+  .history :global(details) {
+    border-top: 1px solid var(--line);
+    padding-block: 0.9rem;
+  }
+  .history :global(summary) {
+    cursor: pointer;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    align-items: baseline;
+  }
+  .history :global(summary span:first-child) {
+    font-weight: 700;
+  }
+  .history :global(summary span + span) {
+    color: var(--muted);
+    font-size: 1rem;
+  }
+  .history :global(details[open] summary) {
+    margin-bottom: 0.75rem;
+  }
+  .history :global(details p) {
+    margin-bottom: 0.75rem;
+  }
+
+  .guides ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .guides a {
+    display: block;
+    padding: 0.9rem 1.4rem;
+    border: 1px solid var(--line);
+    border-radius: 0.4rem;
+    text-decoration: none;
+    color: var(--text);
+    font-weight: 700;
+  }
+  .guides a:hover {
+    border-color: var(--signal);
+    color: var(--signal);
+  }
+
+  @media (max-width: 60rem) {
+    .hero {
+      grid-template-columns: 1fr;
+      padding-bottom: 3rem;
+    }
+    .screen {
+      transform: none;
+    }
+  }
+</style>

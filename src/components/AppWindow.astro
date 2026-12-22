@@ -1,0 +1,102 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+/** A screenshot shown inside a Windows title bar, as the App looks on a PC. */
+interface Props {
+  title: string;
+  icon: ImageMetadata;
+  image?: ImageMetadata;
+  alt: string;
+  widths?: number[];
+  sizes?: string;
+  eager?: boolean;
+}
+const { title, icon, image, alt, widths = [720, 1080, 1440], sizes = '(min-width: 76rem) 48rem, 92vw', eager = false } =
+  Astro.props;
+---
+
+<div class="window">
+  <div class="bar" aria-hidden="true">
+    <Image src={icon} alt="" width={32} height={32} class="bar-icon" />
+    <span class="bar-title">{title}</span>
+    <span class="controls">
+      <svg viewBox="0 0 10 10"><path d="M1 5h8"></path></svg>
+      <svg viewBox="0 0 10 10"><rect x="1.5" y="1.5" width="7" height="7"></rect></svg>
+      <svg viewBox="0 0 10 10"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7"></path></svg>
+    </span>
+  </div>
+  {
+    image ? (
+      <Image
+        src={image}
+        alt={alt}
+        widths={widths}
+        sizes={sizes}
+        class="shot"
+        loading={eager ? 'eager' : 'lazy'}
+        fetchpriority={eager ? 'high' : undefined}
+      />
+    ) : (
+      <div class="shot pending">
+        <span>Screenshot coming soon</span>
+      </div>
+    )
+  }
+</div>
+
+<style>
+  .window {
+    border-radius: 0.6rem;
+    overflow: hidden;
+    background: #0d1520;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow:
+      0 1.5rem 3rem -1rem rgba(4, 16, 30, 0.65),
+      0 0.25rem 0.75rem rgba(4, 16, 30, 0.35);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: 2rem;
+    padding-left: 0.65rem;
+    background: #0a111b;
+    color: #c9d6e2;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-size: 0.75rem;
+  }
+  .bar-icon {
+    width: 1rem;
+    height: 1rem;
+  }
+  .bar-title {
+    flex: 1;
+  }
+  .controls {
+    display: flex;
+    height: 100%;
+  }
+  .controls svg {
+    width: 2.75rem;
+    height: 100%;
+    padding: 0.7rem 1.05rem;
+    fill: none;
+    stroke: #c9d6e2;
+    stroke-width: 1;
+  }
+  .shot {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .pending {
+    aspect-ratio: 16 / 10;
+    display: grid;
+    place-items: center;
+    background:
+      repeating-linear-gradient(135deg, transparent 0 14px, rgba(56, 189, 248, 0.08) 14px 15px),
+      #13212f;
+    color: var(--muted);
+  }
+</style>
